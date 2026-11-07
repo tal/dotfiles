@@ -17,7 +17,8 @@ A param is a named bundle under `params:`:
 ```yaml
 # yaml-language-server: $schema=./custom-params.schema.json
 params:
-  fable:  { description: Latest Fable, model: fable }
+  fable:  { description: Latest Fable, model: fable, harnesses: [claude] }
+  astra:  { description: GPT-6 Astra, model: gpt-6-astra, harnesses: [codex] }
   think:  { description: More effort (codex), effort: high, harnesses: [codex] }
   beeper-mcp:
     description: Beeper MCP
@@ -49,9 +50,11 @@ project can pin/override `fable`, `opus`, etc., while every other global param
 still applies inside that project. This is a real merge, not nearest-wins: a
 global alias is **not** shadowed just because the repo has its own config.
 
-The **global file ships the model + effort keywords** (`opus`/`sonnet`/`haiku`/
-`fable` → `model`, and `minimal`/`low`/`medium`/`high` → `effort`), so those work
-everywhere out of the box. Add your own everywhere-aliases there.
+The **global file ships tool-specific model keywords**: `cc` recognizes
+`opus`/`sonnet`/`haiku`/`fable`, while `cx` recognizes `astra` (`gpt-6-astra`),
+`sol` (`gpt-6.1-sol`), and `luna` (`gpt-6-luna`). Only the applicable models
+appear in each command's completions. Effort keywords are also configured here.
+Add your own everywhere-aliases there.
 
 Everything is opt-in: no config anywhere → `cc`/`cx` behave as before (native
 version shorthands + `c`/`r` still work). No `jq` → bare model aliases and params
@@ -62,25 +65,30 @@ go quiet, but the generative `opus4.8`-style shorthand and `c`/`r` still work.
 For each argument, in precedence order:
 
 1. `--` → stop expanding; everything after is passed to the tool **verbatim**.
-2. `c` / `r` → `--continue` / `--resume` (native `cc` control shorthands; these
+2. The token right after a **flag that takes a value** (`--effort xhigh`,
+   `--model opus`, `-n fable`, `cx -m <model>`) → passed through verbatim, never
+   expanded. The flags are scraped from `claude --help` / `codex --help` on each
+   run (`<value>` ones only; `--resume [value]`-style optional ones still let a
+   param expand after them).
+3. `c` / `r` → `--continue` / `--resume` (native `cc` control shorthands; these
    stay in the shell, not the config — they're claude-only session control).
-3. A **key in the merged `.params`** → expanded (below). This now includes the
+4. A **key in the merged `.params`** → expanded (below). This now includes the
    global model aliases (`fable`, `opus`, …) and effort aliases (`high`, …), plus
    anything a project adds. Params win over the version rule below.
-4. `cc` only: `opus4.8` / `fable5` / `opus48` / … → generative version shorthand
+5. `cc` only: `opus4.8` / `fable5` / `opus48` / … → generative version shorthand
    → `--model claude-<family>-<major>-<minor>` (computed in the shell; dot
    optional). `claude-<id>` → that exact `--model`.
-5. Otherwise it passes straight through (a flag, a prompt word, a file, …).
+6. Otherwise it passes straight through (a flag, a prompt word, a file, …).
 
 > Name your params so they don't collide with prompt words you actually type
 > (especially for `cx`, whose prompt is positional). Anything after `--` is
 > always safe.
 >
-> **Model aliases are claude-oriented.** `fable`/`opus`/… resolve to claude model
-> ids; using them with `cx` passes a claude id to codex (`-m claude-…`), which
-> codex won't accept. For codex, select models with a raw `-m …` or define your
-> own codex-model param. Effort aliases are the opposite — they only materialize
-> for `cx` and no-op on `cc` (claude has no effort flag).
+> **Model aliases are tool-specific.** Use `cc haiku` or `cx astra`.
+> Each model param's `harnesses` controls both recognition and completion;
+> a name scoped to the other tool passes through as ordinary text.
+> Effort aliases apply to both: `cc` → `--effort <v>` (`minimal` maps to `low`),
+> `cx` → `model_reasoning_effort` (`ultra` is codex-only).
 
 ## The `params` schema
 
@@ -95,7 +103,7 @@ definition is [`custom-params.schema.json`](./custom-params.schema.json)
 | `harnesses`       | `[claude, codex]` (subset)              | applies only if it lists `claude`| applies only if it lists `codex`                      |
 | `mcpServers`      | `{ name: <mcp server def> }`            | merged into one `--mcp-config '{"mcpServers":{…}}'` | `-c mcp_servers.<name>.…` overrides (per field)        |
 | `model`           | string                                  | `--model <v>`                    | `-m <v>`                                               |
-| `effort`          | `minimal`/`low`/`medium`/`high`         | *(no native flag — ignored)*     | `-c model_reasoning_effort="<v>"`                      |
+| `effort`          | `minimal`…`high`, `xhigh`, `max`, `ultra`| `--effort <v>` (`minimal`→`low`)| `-c model_reasoning_effort="<v>"`                      |
 | `permission-mode` | string (`plan`/`acceptEdits`/…)         | `--permission-mode <v>`          | *(ignored)*                                            |
 | `env`             | `{ KEY: VAL }`                          | exported for the run (`env …`)   | exported for the run (`env …`)                         |
 | `args`            | `{ cc: [...], cx: [...], both: [...] }` | `both` + `cc` appended literally | `both` + `cx` appended literally                       |

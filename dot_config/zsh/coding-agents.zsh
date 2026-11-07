@@ -142,7 +142,8 @@ def kv($k; $v): ["-c", ($k + "=" + ($v | tojson))];
            then (if $tool == "cc" then ["--model", .model] else ["-m", .model] end)
            else [] end)
       + (if has("effort")
-           then (if $tool == "cx" then kv("model_reasoning_effort"; .effort) else [] end)
+           then (if $tool == "cx" then kv("model_reasoning_effort"; .effort)
+                 else ["--effort", (if .effort == "minimal" then "low" else .effort end)] end)
            else [] end)
       + (if has("permission-mode")
            then (if $tool == "cc" then ["--permission-mode", .["permission-mode"]] else [] end)
@@ -208,6 +209,36 @@ _ca_materialize() {
   fi
 }
 
+# Used only if scraping `--help` (below) finds nothing -- e.g. the help layout
+# changed -- so the common value flags stay protected instead of silently not.
+typeset -gA _CA_VALUE_FLAGS_FALLBACK=(
+  claude '--effort --model --permission-mode --fallback-model --agent --session-id -n --name --settings --system-prompt --append-system-prompt'
+  codex  '-c --config -m --model -p --profile -s --sandbox -a --ask-for-approval -C --cd'
+)
+
+# Print every flag of the <tool> binary ($1) that takes a REQUIRED value -- e.g.
+# `--effort <level>`, `-n, --name <name>`, `-m, --model <MODEL>` -- one per line,
+# scraped from its `--help` (~50ms, so not cached). cc/cx hand the token after
+# such a flag over untouched, so `cc --effort xhigh` keeps its `xhigh` instead of
+# having it eaten as a param (which left a bare `--effort` that swallowed the
+# next flag). Optional-value flags (`--resume [value]`) are left out on purpose:
+# after those, expanding a param and passing anything else through is already
+# exactly how claude/codex would read the next token.
+_ca_value_flags() {
+  local bin="${commands[$1]}" line out=''
+  local re='^ {2,6}(-[-A-Za-z0-9]+(, -[-A-Za-z0-9]+)*) <'
+  if [[ -n "$bin" ]]; then
+    out="$("$bin" --help 2>/dev/null | while IFS= read -r line; do
+      [[ "$line" =~ $re ]] && print -rl -- ${(s:, :)match[1]}
+    done)"
+  fi
+  if [[ -n "$out" ]]; then
+    print -r -- "$out"
+  else
+    print -rl -- ${=_CA_VALUE_FLAGS_FALLBACK[$1]}
+  fi
+}
+
 # ---------------------------------------------------------------------------
 # User-facing functions: `cc` (claude) and `cx` (codex). They call the `_ca_*`
 # helpers above; harness-aware tab-completion for both lives in completions.zsh.
@@ -217,6 +248,9 @@ _ca_materialize() {
 #
 # Order doesn't matter. Tokens are, in precedence:
 #   --            everything after is passed to claude verbatim
+#   <flag value>  the token right after a value-taking flag (`--effort xhigh`,
+#                 `--model opus`, `-n fable`) passes through verbatim, never
+#                 expanded -- see `_ca_value_flags` above
 #   c / r         --continue / --resume (native control shorthands)
 #   <custom param> any name defined in the merged custom-params.json -- this now
 #                 includes the model aliases (fable/opus/sonnet/haiku) and effort
@@ -243,10 +277,19 @@ cc() {
     while IFS=$'\t' read -r _tok _canon; do ca_resolve[$_tok]="$_canon"; done \
       < <(_ca_param_map "$merged" claude)
   fi
+  # Flags whose next token is their value; `expecting` tracks whether the
+  # current token is free to expand or belongs to the flag right before it.
+  local -a value_flags=(${(f)"$(_ca_value_flags claude)"})
+  local expecting=token   # token | flag-value
 
   for arg in "$@"; do
     if (( passthrough )); then
       args+=("$arg")
+      continue
+    fi
+    if [[ $expecting == flag-value ]]; then
+      args+=("$arg")
+      expecting=token
       continue
     fi
     case "$arg" in
@@ -291,6 +334,7 @@ cc() {
           model="$arg"
         else
           args+=("$arg")
+          (( ${value_flags[(Ie)$arg]} )) && expecting=flag-value
         fi
         ;;
     esac
@@ -317,7 +361,8 @@ cc() {
 # merged custom params as cc (see the `_ca_merged` helper above) -- e.g. the
 # global effort aliases materialize as `-c model_reasoning_effort=...`. Every
 # other argument -- including the prompt -- is passed straight through to codex,
-# and anything after a literal `--` is passed with no expansion.
+# as is the value of a value-taking flag (`-m <model>`, `-p <profile>`; see
+# `_ca_value_flags`), and anything after a literal `--` is passed with no expansion.
 cx() {
   local arg passthrough=0 merged
   local -a args ca_params
@@ -330,10 +375,18 @@ cx() {
     while IFS=$'\t' read -r _tok _canon; do ca_resolve[$_tok]="$_canon"; done \
       < <(_ca_param_map "$merged" codex)
   fi
+  # Same flag-value tracking as cc, against codex's own value-taking flags.
+  local -a value_flags=(${(f)"$(_ca_value_flags codex)"})
+  local expecting=token   # token | flag-value
 
   for arg in "$@"; do
     if (( passthrough )); then
       args+=("$arg")
+      continue
+    fi
+    if [[ $expecting == flag-value ]]; then
+      args+=("$arg")
+      expecting=token
       continue
     fi
     case "$arg" in
@@ -345,6 +398,7 @@ cx() {
           ca_params+=("${ca_resolve[$arg]}")
         else
           args+=("$arg")
+          (( ${value_flags[(Ie)$arg]} )) && expecting=flag-value
         fi
         ;;
     esac
