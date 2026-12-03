@@ -153,6 +153,26 @@ local function spotifyBackendSource(isLocal)
   return "spotify-playlist remote endpoint"
 end
 
+local function logSpotifyFailure(cmd, detail, stdOut, stdErr, exitCode)
+  local logPath = "/Users/tal/Projects/spotify-playlist/hammerspoon-failures.log"
+  local ok, f = pcall(io.open, logPath, "a")
+  if not ok or not f then return end
+  f:write(string.format(
+    "%s\tcmd=%s\texit=%s\t%s\n",
+    os.date("%Y-%m-%d %H:%M:%S"),
+    tostring(cmd),
+    tostring(exitCode),
+    tostring(detail)
+  ))
+  if stdErr and #stdErr > 0 then
+    f:write("  stderr: " .. tostring(stdErr):gsub("\n", "\n  ") .. "\n")
+  end
+  if stdOut and #stdOut > 0 then
+    f:write("  stdout: " .. tostring(stdOut):gsub("\n", "\n  ") .. "\n")
+  end
+  f:close()
+end
+
 local function sendSpotifyCommand(cmd)
   local homeDir = "/Users/tal"
   local scriptDir = homeDir .. "/Projects/spotify-playlist"
@@ -182,7 +202,7 @@ local function sendSpotifyCommand(cmd)
 
   local taskKey = tostring(hs.timer.absoluteTime())
   local task = hs.task.new(
-    "/opt/homebrew/bin/node",
+    "/Users/tal/.bun/bin/bun",
     function(exitCode, stdOut, stdErr)
       activeSpotifyTasks[taskKey] = nil
 
@@ -203,19 +223,21 @@ local function sendSpotifyCommand(cmd)
 
         local extractedError = extractSpotifyError(stdErr) or extractSpotifyError(stdOut)
 
+        local detail
         if extractedError then
-          hs.notify.show("Spotify Backend Error", backendSource .. " (" .. cmd .. ")", extractedError)
-          print(backendSource .. " error for " .. cmd .. ": " .. extractedError)
+          detail = extractedError
         elseif exitCode and exitCode > 0 then
-          hs.notify.show("Spotify Backend Error", backendSource .. " (" .. cmd .. ")", tostring(stdErr))
-          print(backendSource .. " stderr for " .. cmd .. ": " .. tostring(stdErr))
+          detail = tostring(stdErr)
         else
-          hs.notify.show("Spotify Backend Error", backendSource .. " (" .. cmd .. ")", "Unparsable output")
-          print(backendSource .. " unparsable output for " .. cmd .. ": " .. tostring(stdOut))
+          detail = "Unparsable output"
         end
+
+        hs.notify.show("Spotify Backend Error", backendSource .. " (" .. cmd .. ")", detail)
+        print(backendSource .. " failure for " .. cmd .. ": " .. detail)
+        logSpotifyFailure(cmd, detail, stdOut, stdErr, exitCode)
       end
     end,
-    {"./dist/cli.js", cmd}
+    {"src/cli-bun.ts", cmd}
   )
   task:setWorkingDirectory(scriptDir)
   activeSpotifyTasks[taskKey] = task

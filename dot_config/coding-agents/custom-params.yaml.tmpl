@@ -9,11 +9,16 @@
 # not recognized and just passes through.
 
 params:
-  # Model aliases (claude-oriented). No `harnesses` => apply to all tools.
-  opus:   { description: Latest Opus model,   model: opus }
-  sonnet: { description: Latest Sonnet model, model: sonnet }
-  haiku:  { description: Latest Haiku model,  model: haiku }
-  fable:  { description: Latest Fable model,  model: fable }
+  # Claude model aliases (cc only).
+  opus:   { description: Latest Opus model,   model: opus,   harnesses: [claude] }
+  sonnet: { description: Latest Sonnet model, model: sonnet, harnesses: [claude] }
+  haiku:  { description: Latest Haiku model,  model: haiku,  harnesses: [claude] }
+  fable:  { description: Latest Fable model,  model: fable,  harnesses: [claude] }
+
+  # Codex model aliases (cx only).
+  astra: { description: GPT-6 Astra model,   model: gpt-6-astra,   harnesses: [codex] }
+  sol:   { description: GPT-6.1 Sol model,   model: gpt-6.1-sol,   harnesses: [codex] }
+  luna:  { description: GPT-6 Luna model,    model: gpt-6-luna,    harnesses: [codex] }
   
   opus48:
     aliases:
@@ -23,14 +28,16 @@ params:
     harnesses:
       - claude
 
-  # Reasoning-effort aliases (materialize only for codex / cx; no-op on cc).
+  # Reasoning-effort aliases (cc => --effort <v>, with minimal mapped to low; cx => model_reasoning_effort).
   minimal:
-    description: Minimal reasoning effort (codex)
+    description: Minimal reasoning effort
     effort: minimal
-    harnesses: [codex]
-  low:     { description: Low reasoning effort (codex),     effort: low }
-  medium:  { description: Medium reasoning effort (codex),  effort: medium }
-  high:    { description: High reasoning effort (codex),    effort: high }
+  low:     { description: Low reasoning effort,     effort: low }
+  medium:  { description: Medium reasoning effort,  effort: medium }
+  high:    { description: High reasoning effort,    effort: high }
+  xhigh:   { description: Extra-high reasoning effort, effort: xhigh }
+  max:     { description: Maximum reasoning effort,    effort: max }
+  ultra:   { description: Ultra reasoning effort (codex), effort: ultra, harnesses: [codex] }
 
   # Beeper MCP (remote, streamable HTTP). Applies to both cc and cx:
   #   cc -> --mcp-config '{"mcpServers":{"beeper":{"type":"http","url":...}}}'

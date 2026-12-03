@@ -43,8 +43,8 @@
         },
         "effort": {
           "type": "string",
-          "description": "Reasoning effort. cx => -c model_reasoning_effort=<v>; cc has no effort flag (no-op).",
-          "enum": ["minimal", "low", "medium", "high"]
+          "description": "Reasoning effort. cx => -c model_reasoning_effort=<v>; cc => --effort <v> (minimal is sent as low).",
+          "enum": ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"]
         },
         "permission-mode": {
           "type": "string",

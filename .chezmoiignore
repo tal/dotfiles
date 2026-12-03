@@ -12,3 +12,11 @@
 # not .config/CLAUDE.md or other nested CLAUDE.md files, which stay managed.
 # (A leading-slash "/CLAUDE.md" is rejected by chezmoi >= 2.72 as an invalid path.)
 CLAUDE.md
+
+# Repo-only docs/logs at the source root — don't deploy to ~/
+changelog
+changelog/**
+claude-notifications.jsonl
+
+# Rewritten constantly by Claude Code, Orca, plugins — deliberately unmanaged (2026-12-03)
+.claude/settings.json

@@ -69,7 +69,6 @@
         autocrlf = input
         # Consider updating to delta for better diffs
         pager = delta
-        hooksPath = /usr/local/dd/global_hooks
 [fetch]
     prune = true              # Auto-remove deleted remote branches
     prunetags = true          # Also prune deleted tags
@@ -119,7 +118,7 @@
 [rebase]
         autoStash = true
         autosquash = true        # Auto-arrange fixup!/squash! commits
-        updateRefs = true         # Update dependent branches during rebase
+	updateRefs = true
         missingCommitsCheck = warn  # Warn about missing commits
 
 [rerere]

@@ -3,7 +3,7 @@
     {
       "actions" : [
         {
-          "key" : "w",
+          "key" : "a",
           "type" : "application",
           "value" : "/Applications/Arc.app"
         },
@@ -13,21 +13,19 @@
           "value" : "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"
         },
         {
-          "iconPath" : "mappin.and.ellipse.circle.fill",
-          "key" : "m",
-          "label" : "maps",
-          "type" : "url",
-          "value" : "https://maps.google.com"
-        },
-        {
           "key" : "c",
           "type" : "application",
           "value" : "/Applications/Google Chrome.app"
         },
         {
-          "key" : "a",
+          "key" : "z",
           "type" : "application",
-          "value" : "/Applications/ChatGPT Atlas.app"
+          "value" : "/Applications/Zen.app"
+        },
+        {
+          "key" : "w",
+          "type" : "application",
+          "value" : "/Applications/Cra.app"
         }
       ],
       "key" : "w",
@@ -90,6 +88,11 @@
           "key" : "g",
           "type" : "url",
           "value" : "https://calendar.google.com"
+        },
+        {
+          "key" : "t",
+          "type" : "application",
+          "value" : "/Applications/Granola.app"
         }
       ],
       "key" : "f",
@@ -153,11 +156,6 @@
     {
       "actions" : [
         {
-          "key" : "x",
-          "type" : "application",
-          "value" : "/Applications/Codex.app"
-        },
-        {
           "key" : "c",
           "type" : "application",
           "value" : "/Applications/Claude.app"
@@ -171,6 +169,11 @@
           "key" : "l",
           "type" : "application",
           "value" : "/Applications/Claude.app"
+        },
+        {
+          "key" : "m",
+          "type" : "application",
+          "value" : "/Applications/Muse.app"
         }
       ],
       "key" : "l",
