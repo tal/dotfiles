@@ -34,9 +34,6 @@ chezmoi update
 ```bash
 # Install packages from Brewfile without upgrading existing packages
 brew bundle install --file=Brewfile --no-upgrade
-
-# Install DataDog-specific packages
-brew bundle install --file=DDBrewfile --no-upgrade
 ```
 
 ## Repository Structure
@@ -52,7 +49,7 @@ brew bundle install --file=DDBrewfile --no-upgrade
 
 - `run_onchange_*.sh` scripts: Configure system preferences and install software
 - `private_dot_zshrc`: Shell configuration with various tools (starship, zoxide, fzf)
-- `Brewfile` and `DDBrewfile`: Package lists for Homebrew installation
+- `Brewfile`: Package list for Homebrew installation (top-level packages only)
 - `dot_config/`: Application configurations
 - `private_Library/`: Application settings and preferences stored in macOS Library
 
