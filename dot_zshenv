@@ -1,0 +1,25 @@
+# $SHELL, when the launcher forgot it.
+#
+# /usr/bin/login sets SHELL from the user record, so shells started by Ghostty
+# or Terminal.app always have it. GUI launchers that fork the shell themselves
+# do not — saggar spawns `-zsh -l` with SHELL absent from the environment.
+# Tools that sniff $SHELL to pick a flavour then fall back to bash, and one of
+# them is sourced on every startup: `eval "$(ngrok completion)"` in
+# ~/.config/zsh/ngrok.zsh handed zsh ngrok's 11,792-line *bash* completion,
+# which dies on `type -t` at line 11786 — hence the
+# `(eval):type:11786: bad option: -t` greeting every new orchestrator terminal.
+# ngrok has no `completion zsh` argument to force the issue; $SHELL is the only
+# switch it reads, so set it here, before any rc file can read it.
+if [[ -z $SHELL ]]; then
+    if [[ -x /opt/homebrew/bin/zsh ]]; then
+        export SHELL=/opt/homebrew/bin/zsh   # what chsh actually points at
+    else
+        export SHELL=${commands[zsh]:-/bin/zsh}
+    fi
+fi
+
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
+
+# Override CMUX_SOCKET_PATH to avoid space in path (fixes Claude Code shell command embedding issue)
+# ~/.cmux is a symlink to ~/Library/Application Support/cmux
+export CMUX_SOCKET_PATH="$HOME/.cmux/cmux.sock"
