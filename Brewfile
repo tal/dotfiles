@@ -125,8 +125,6 @@ brew "rsync"
 brew "selene"
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
-# Meta-programming for Swift, stop writing boilerplate code
-brew "sourcery"
 # Add a public key to a remote machine's authorized_keys file
 brew "ssh-copy-id"
 # Cross-shell prompt for astronauts

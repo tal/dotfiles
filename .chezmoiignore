@@ -18,5 +18,12 @@ changelog
 changelog/**
 claude-notifications.jsonl
 
+# Read straight from the source dir by run_onchange_5-update_packages.sh.tmpl —
+# don't also deploy a copy to ~/Brewfile
+Brewfile
+
+# AirDropped to a new Mac and run by hand; not a dotfile
+bootstrap-new-mac.sh
+
 # Rewritten constantly by Claude Code, Orca, plugins — deliberately unmanaged (2026-12-03)
 .claude/settings.json
