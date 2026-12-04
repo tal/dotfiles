@@ -14,3 +14,8 @@
 
 ## Separate issue (not fixed)
 - `run_onchange_5-update_packages.sh` exits 1 when `brew bundle` fails (swiftlint needs full Xcode; mas lookups for Keynote and StopTheMadness failed or timed out). chezmoi stops at a failing script, so anything ordered after it is skipped on that run.
+
+## Follow-up: AltTab didn't work on the new laptop
+- Cause: `run_onchange_after_alt-tab-import.sh.tmpl` runs at the end of `chezmoi apply`, so the failing `brew bundle` stopped the apply before it ran. Fixed by the Brewfile cleanup in `2026-12-04_brewfile-drop-apple-and-missing-mas-apps.md`.
+- The script also only relaunched AltTab if it was already running, so a fresh Mac never started it. Now it launches AltTab whenever it's installed. Launching it lets AltTab register its own login item (`startAtLogin` is on by default) and ask for permissions.
+- Accessibility + Screen Recording still have to be granted by hand.

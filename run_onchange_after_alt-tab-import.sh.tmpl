@@ -32,5 +32,9 @@ PY
 defaults import "$domain" "$tmp"
 echo "AltTab: settings applied."
 
-[ "$running" = yes ] && open -a AltTab
+# Launch it even if it wasn't running (e.g. a fresh Mac) so it registers its
+# login item and asks for Accessibility + Screen Recording.
+if [ "$running" = yes ] || open -Ra AltTab 2>/dev/null; then
+  open -a AltTab
+fi
 exit 0
