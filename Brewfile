@@ -325,20 +325,15 @@ cask "zoom"
 mas "1Password for Safari", id: 1569813296
 mas "A Companion for SwiftUI", id: 1485436674
 mas "Amphetamine", id: 937984704
-mas "Barbee", id: 0
-mas "Chimeful", id: 0
 mas "Cleft", id: 6479458038
-mas "CMDKit", id: 0
 mas "Code", id: 6747456339
 mas "CotEditor", id: 1024640650
 mas "Craft", id: 1487937127
-mas "Daily Beta", id: 0
 mas "Dark Reader for Safari", id: 1438243180
 mas "DevCleaner", id: 1388020431
 mas "Developer", id: 640199958
 mas "Diffusers", id: 1666309574
 mas "DoMarks", id: 1518886084
-mas "Drafts", id: 0
 mas "Dropover", id: 1355679052
 mas "Due", id: 524373870
 mas "Endel", id: 1346247457
@@ -348,20 +343,14 @@ mas "Folder Quick Look", id: 6753110395
 mas "GarageBand", id: 682658836
 mas "GIFwrapped", id: 782319880
 mas "Helm", id: 6479357934
-mas "Home Assistant", id: 0
 mas "Hush", id: 1544743900
 mas "Hyperduck", id: 6444667067
-mas "Indigo for Bluesky & Mastodon", id: 0
-mas "InfiniteCanvas", id: 0
 mas "InYourFace", id: 1476964367
 mas "Just Press Record", id: 1033342465
 mas "Keynote", id: 409183694
-mas "Lil Browser", id: 0
 mas "MakePass", id: 1450989464
-mas "Mercury", id: 0
 mas "NiceCopy", id: 6737711441
 mas "OpenIn", id: 1643649331
-mas "Paprika Recipe Manager 3", id: 0
 mas "Portal", id: 1436994560
 mas "rcmd", id: 1596283165
 mas "RegExp", id: 1546140065
@@ -371,17 +360,29 @@ mas "Speediness", id: 1596706466
 mas "SQLiteFlow", id: 1378587993
 mas "StopTheMadness", id: 1376402589
 mas "Structured", id: 1499198946
-mas "Symbolsaurus", id: 0
 mas "TestFlight", id: 899247664
 mas "Things", id: 904280696
 mas "Timery", id: 1425368544
-mas "TopDrop", id: 0
 mas "Tot", id: 1491071483
 mas "Transporter", id: 1450874784
 mas "Trovelo", id: 6760258252
 mas "Type", id: 1664249924
-mas "Unforgetful", id: 0
 mas "Velja", id: 1607635845
 mas "Vibe Launcher", id: 6745931810
 mas "WiFi Explorer", id: 494803304
 mas "Yoink", id: 457622435
+# TestFlight betas — mas can't install these (no App Store id). Install from TestFlight:
+#   Barbee
+#   Chimeful
+#   CMDKit
+#   Daily Beta
+#   Drafts
+#   Home Assistant
+#   Indigo for Bluesky & Mastodon
+#   InfiniteCanvas
+#   Lil Browser
+#   Mercury
+#   Paprika Recipe Manager 3
+#   Symbolsaurus
+#   TopDrop
+#   Unforgetful
