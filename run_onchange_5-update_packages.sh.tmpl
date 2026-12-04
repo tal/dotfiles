@@ -9,17 +9,30 @@ else
     echo "Homebrew already installed."
 fi
 
+# Failures here never stop `chezmoi apply`: this script always exits 0 so the
+# scripts after it still run. Errors go to $errors, and
+# run_after_zz-report-brew-errors.sh prints them again at the end of the apply.
+log_dir="$HOME/Library/Logs/chezmoi"
+log="$log_dir/brew-bundle.log"
+errors="$log_dir/brew-bundle-errors.txt"
+mkdir -p "$log_dir"
+rm -f "$errors"
+
+fail() {
+  printf '%s\n' "$@" >> "$errors"
+  printf '\033[1;31m⚠️  brew bundle: %s\033[0m\n' "$@" >&2
+  exit 0
+}
+
 HOMEBREW_BUNDLE_FILE="{{ .chezmoi.sourceDir }}/Brewfile"
 echo "Brewfile changed, updating packages from $HOMEBREW_BUNDLE_FILE..."
-# Check if the Brewfile exists
-if [ ! -f "$HOMEBREW_BUNDLE_FILE" ]; then
-  echo "Brewfile not found at $HOMEBREW_BUNDLE_FILE"
-  exit 1
-fi
-# Check if Homebrew is installed
-if ! command -v brew &> /dev/null; then
-  echo "Homebrew is not installed. Please install it first."
-  exit 1
-fi
+[ -f "$HOMEBREW_BUNDLE_FILE" ] || fail "Brewfile not found at $HOMEBREW_BUNDLE_FILE"
+command -v brew &> /dev/null || fail "Homebrew is not installed. Please install it first."
 
-brew bundle install --file="$HOMEBREW_BUNDLE_FILE" --no-upgrade
+brew bundle install --file="$HOMEBREW_BUNDLE_FILE" --no-upgrade 2>&1 | tee "$log"
+status=${PIPESTATUS[0]}
+if [ "$status" -ne 0 ]; then
+  grep -E 'Error|failed|required' "$log" | sort -u >> "$errors" || true
+  fail "exited $status (full log: $log)"
+fi
+exit 0
