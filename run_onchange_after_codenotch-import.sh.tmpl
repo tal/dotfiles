@@ -1,0 +1,38 @@
+#!/bin/bash
+# Merge tracked Codenotch settings (~/.config/codenotch/codenotch.plist) into the live
+# com.vinz.codenotch domain, then restart Codenotch. Merging (not a raw
+# `defaults import`) keeps machine-local keys: update state, cached readings, window frames.
+# Re-runs whenever the tracked plist changes:
+# codenotch.plist hash: {{ include "dot_config/codenotch/codenotch.plist" | sha256sum }}
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || exit 0
+
+domain=com.vinz.codenotch
+tracked="$HOME/.config/codenotch/codenotch.plist"
+[ -f "$tracked" ] || exit 0
+
+running=no
+pgrep -xq Codenotch && running=yes
+if [ "$running" = yes ]; then
+  echo "Codenotch: quitting before applying settings…"
+  osascript -e 'quit app "Codenotch"' || true
+  for _ in $(seq 1 20); do pgrep -xq Codenotch || break; sleep 0.5; done
+fi
+
+tmp="$(mktemp -t codenotch)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp" 2>/dev/null || plutil -create xml1 "$tmp"
+python3 -I - "$tmp" "$tracked" <<'PY'
+import plistlib, sys
+live_path, tracked_path = sys.argv[1], sys.argv[2]
+live = plistlib.load(open(live_path, 'rb'))
+live.update(plistlib.load(open(tracked_path, 'rb')))
+plistlib.dump(live, open(live_path, 'wb'))
+PY
+defaults import "$domain" "$tmp"
+echo "Codenotch: settings applied."
+
+if [ "$running" = yes ]; then
+  open -a Codenotch
+fi
+exit 0
