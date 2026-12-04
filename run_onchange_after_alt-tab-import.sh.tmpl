@@ -1,0 +1,36 @@
+#!/bin/bash
+# Merge tracked AltTab settings (~/.config/alt-tab/alt-tab.plist) into the live
+# com.lwouis.alt-tab-macos domain, then restart AltTab. Merging (not a raw
+# `defaults import`) keeps machine-local keys: update/crash-reporter state, window frames.
+# Re-runs whenever the tracked plist changes:
+# alt-tab.plist hash: {{ include "dot_config/alt-tab/alt-tab.plist" | sha256sum }}
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || exit 0
+
+domain=com.lwouis.alt-tab-macos
+tracked="$HOME/.config/alt-tab/alt-tab.plist"
+[ -f "$tracked" ] || exit 0
+
+running=no
+pgrep -xq AltTab && running=yes
+if [ "$running" = yes ]; then
+  echo "AltTab: quitting before applying settings…"
+  osascript -e 'quit app "AltTab"' || true
+  for _ in $(seq 1 20); do pgrep -xq AltTab || break; sleep 0.5; done
+fi
+
+tmp="$(mktemp -t alt-tab)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp" 2>/dev/null || plutil -create xml1 "$tmp"
+python3 -I - "$tmp" "$tracked" <<'PY'
+import plistlib, sys
+live_path, tracked_path = sys.argv[1], sys.argv[2]
+live = plistlib.load(open(live_path, 'rb'))
+live.update(plistlib.load(open(tracked_path, 'rb')))
+plistlib.dump(live, open(live_path, 'wb'))
+PY
+defaults import "$domain" "$tmp"
+echo "AltTab: settings applied."
+
+[ "$running" = yes ] && open -a AltTab
+exit 0

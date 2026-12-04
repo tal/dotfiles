@@ -1,0 +1,54 @@
+#!/bin/bash
+# backup-alt-tab — export AltTab's live settings to ~/.config/alt-tab/alt-tab.plist,
+# strip machine-local/private keys (the chezmoi repo is public), and `chezmoi add` it.
+# Restore side: run_onchange_after_alt-tab-import.sh.tmpl in the chezmoi source.
+#
+# Usage:
+#   backup-alt-tab            # export, strip, chezmoi add, show the diff
+#   backup-alt-tab --no-add   # export + strip only; leave chezmoi alone
+
+set -euo pipefail
+
+domain=com.lwouis.alt-tab-macos
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/alt-tab/alt-tab.plist"
+mode=add
+case "${1:-}" in
+  "") ;;
+  --no-add) mode=no-add ;;
+  -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "backup-alt-tab: unknown option: $1" >&2; exit 2 ;;
+esac
+
+defaults read "$domain" >/dev/null 2>&1 || { echo "backup-alt-tab: no '$domain' prefs found — is AltTab installed?" >&2; exit 1; }
+
+mkdir -p "$(dirname "$dest")"
+tmp="$(mktemp -t backup-alt-tab)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp"
+
+# Prefixes of keys that are per-machine state or private, never settings.
+python3 -I - "$tmp" "$dest" <<'PY'
+import plistlib, sys
+src, dest = sys.argv[1], sys.argv[2]
+d = plistlib.load(open(src, 'rb'))
+drop = ('MSAppCenter', 'NSWindow Frame', 'SU', 'NSStatusItem', 'NSNav', 'searchDiscovery.')
+removed = [k for k in d if k.startswith(drop) or k == 'settingsWindowShownOnFirstLaunch']
+for k in removed: del d[k]
+plistlib.dump(d, open(dest, 'wb'), fmt=plistlib.FMT_XML, sort_keys=True)
+print(f"backup-alt-tab: saved {len(d)} settings to {dest} (stripped {len(removed)} machine-local keys)")
+PY
+
+[ "$mode" = add ] || exit 0
+
+chezmoi add "$dest"
+src="$(chezmoi source-path "$dest")"
+repo="$(chezmoi source-path)"
+if git -C "$repo" ls-files --others --exclude-standard -- "$src" | grep -q .; then
+  echo "backup-alt-tab: $src is new (not committed yet)."
+elif git -C "$repo" diff --quiet -- "$src"; then
+  echo "backup-alt-tab: no changes vs. the last commit."
+else
+  echo "backup-alt-tab: changes (review for new junk keys before committing):"
+  git -C "$repo" --no-pager diff --stat -- "$src"
+  git -C "$repo" --no-pager diff -- "$src"
+fi

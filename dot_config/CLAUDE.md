@@ -8,7 +8,7 @@ This is a macOS development environment configuration directory managed with [ch
 
 ## Chezmoi-Tracked Files
 
-The following paths under `~/.config/` are tracked by chezmoi: `bin/`, `Brewfile`, `CLAUDE.md`, `cmux/`, `coding-agents/`, `ghostty/`, `karabiner/`, `leader-key/`, `lsd/`, `ripgrep/`, `starship.toml`, `tuna/`, `zed/`, `zsh/`.
+The following paths under `~/.config/` are tracked by chezmoi: `alt-tab/`, `bin/`, `Brewfile`, `CLAUDE.md`, `cmux/`, `coding-agents/`, `ghostty/`, `karabiner/`, `leader-key/`, `lsd/`, `ripgrep/`, `starship.toml`, `tuna/`, `zed/`, `zsh/`.
 
 `~/.config/orca/` is **Orca's own config dir** (it also holds `agent-hooks/`, `keybindings.json`, and a live `worktrees/` tree) — do **not** wholesale-track it. Only these Orca terminal-theme engine files are individually tracked: `orca/orca-theme.zsh`, `orca/bin/orca-theme`, `orca/themes/_template.json`, `orca/README.md`. The loader is sourced from `~/.zshrc` and the CLI is on PATH via `~/.config/orca/bin`. See `orca/README.md`.
 
@@ -46,6 +46,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 
 ### System Utilities
 
+- **alt-tab/** - AltTab window-switcher settings (`alt-tab.plist`, an exported `com.lwouis.alt-tab-macos` domain with machine-local keys stripped). Merged into the live prefs by chezmoi script `run_onchange_after_alt-tab-import.sh.tmpl`. After changing settings in the app, run `backup-alt-tab` to re-export, strip and `chezmoi add`.
 - **karabiner/** - Karabiner-Elements keyboard remapping rules and complex modifications.
 - **aerospace/** - AeroSpace tiling window manager configuration.
 - **leader-key/** - Leader-key launcher config mapping key chords to apps (Arc, Slack, Spotify, etc.).
@@ -79,7 +80,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 
 ### Misc
 
-- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization).
+- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization), `backup-alt-tab` (export AltTab settings into chezmoi).
 - **configstore/** - Auto-generated config for npm CLI tools (Firebase, ngrok, yo).
 - **simple-update-notifier/** - Update check timestamps for nodemon.
 - **gatsby/** - Gatsby.js telemetry settings.
