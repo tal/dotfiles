@@ -40,3 +40,8 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 # 13: Lock Screen
 defaults write com.apple.dock wvous-bl-corner -int 5
 defaults write com.apple.dock wvous-bl-modifier -int 0
+
+# Leader Key: read config from the chezmoi-managed ~/.config/leader-key
+# (the app defaults to ~/Library/Application Support/Leader Key otherwise)
+defaults write com.brnbw.Leader-Key configDir -string "$HOME/.config/leader-key"
+if pgrep -xq "Leader Key"; then killall "Leader Key" && open -a "Leader Key"; fi
