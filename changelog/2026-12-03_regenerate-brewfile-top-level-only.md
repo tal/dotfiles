@@ -40,3 +40,4 @@
 - `bootstrap-new-mac.sh` now exports `OP_ACCOUNT=my.1password.com` so it works even if the cloned repo has the old, unpinned `install-age-key` (`op` honors `OP_ACCOUNT`). Copied to `~/Downloads` for AirDrop.
 - Bug (new Mac): re-run failed with `git@github.com: Permission denied (publickey)`. The first partial apply deployed `~/.gitconfig`, whose `url."git@github.com:".insteadOf = https://github.com/` silently turns the HTTPS clone into SSH. Bootstrap now sets `GIT_CONFIG_GLOBAL=/dev/null` for the chezmoi step when SSH keys are missing (also protects brew tap clones).
 - Removed `brew "sourcery"`: it requires full Xcode (`depends_on xcode`), so it fails on a fresh Mac that only has the Command Line Tools ("An unsatisfied requirement failed this build").
+- Moved the bootstrap script to `dot_config/bin/executable_bootstrap-new-mac` so chezmoi deploys it to `~/.config/bin/bootstrap-new-mac` on every Mac (was repo-root + ignored). Removed its `.chezmoiignore` entry.

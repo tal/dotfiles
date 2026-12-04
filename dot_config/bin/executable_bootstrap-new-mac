@@ -1,8 +1,10 @@
 #!/bin/bash
-# bootstrap-new-mac.sh — take a fresh Mac to "chezmoi applied".
+# bootstrap-new-mac — take a fresh Mac to "chezmoi applied".
 #
-# AirDrop this file to the new Mac, then run:
-#   bash ~/Downloads/bootstrap-new-mac.sh
+# Deployed by chezmoi to ~/.config/bin/bootstrap-new-mac (on PATH), so every
+# synced Mac has a copy to AirDrop. On the new Mac, run:
+#   bash ~/Downloads/bootstrap-new-mac
+# Source: ~/.local/share/chezmoi/dot_config/bin/executable_bootstrap-new-mac
 #
 # Safe to re-run: every step checks whether it's already done.
 #

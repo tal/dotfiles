@@ -22,8 +22,5 @@ claude-notifications.jsonl
 # don't also deploy a copy to ~/Brewfile
 Brewfile
 
-# AirDropped to a new Mac and run by hand; not a dotfile
-bootstrap-new-mac.sh
-
 # Rewritten constantly by Claude Code, Orca, plugins — deliberately unmanaged (2026-12-03)
 .claude/settings.json

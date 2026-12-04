@@ -80,7 +80,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 
 ### Misc
 
-- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization), `backup-alt-tab` (export AltTab settings into chezmoi).
+- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization), `backup-alt-tab` (export AltTab settings into chezmoi), `bootstrap-new-mac` (fresh-Mac setup; AirDrop it to the new Mac).
 - **configstore/** - Auto-generated config for npm CLI tools (Firebase, ngrok, yo).
 - **simple-update-notifier/** - Update check timestamps for nodemon.
 - **gatsby/** - Gatsby.js telemetry settings.
