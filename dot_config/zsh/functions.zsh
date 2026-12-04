@@ -10,11 +10,6 @@ fgrep() {
     find . -type f -name "*$1*" -exec grep -l "$2" {} \;
 }
 
-# Quick backup of a file
-backup() {
-    cp "$1" "$1.backup.$(date +%Y%m%d_%H%M%S)"
-}
-
 # Extract various archive formats
 extract() {
     if [ -f "$1" ]; then

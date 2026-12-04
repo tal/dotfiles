@@ -276,3 +276,20 @@ _orca-theme() {
 }
 
 compdef _orca-theme orca-theme
+
+# Completion for `backup`: offer items from `backup --list` (backup-* scripts in
+# ~/.config/bin), skipping ones already on the command line, plus its flags.
+_backup() {
+  local -a items fresh
+  items=("${(@f)$(backup --list 2>/dev/null)}")
+  local item
+  for item in "${items[@]}"; do
+    [[ -n "$item" ]] || continue
+    (( ${words[(Ie)$item]} )) && continue
+    fresh+=("$item")
+  done
+  _alternative \
+    "items:backup item:(${fresh[*]})" \
+    'flags:flag:((--all\:"back up everything, no picker" --no-add\:"export only, skip chezmoi add" --list\:"list items"))'
+}
+compdef _backup backup

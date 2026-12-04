@@ -8,7 +8,7 @@ This is a macOS development environment configuration directory managed with [ch
 
 ## Chezmoi-Tracked Files
 
-The following paths under `~/.config/` are tracked by chezmoi: `alt-tab/`, `bin/`, `Brewfile`, `CLAUDE.md`, `cmux/`, `coding-agents/`, `ghostty/`, `karabiner/`, `leader-key/`, `lsd/`, `ripgrep/`, `starship.toml`, `tuna/`, `zed/`, `zsh/`.
+The following paths under `~/.config/` are tracked by chezmoi: `alt-tab/`, `bin/`, `Brewfile`, `CLAUDE.md`, `cmux/`, `codenotch/`, `coding-agents/`, `ghostty/`, `karabiner/`, `leader-key/`, `lsd/`, `ripgrep/`, `starship.toml`, `tuna/`, `zed/`, `zsh/`.
 
 `~/.config/orca/` is **Orca's own config dir** (it also holds `agent-hooks/`, `keybindings.json`, and a live `worktrees/` tree) — do **not** wholesale-track it. Only these Orca terminal-theme engine files are individually tracked: `orca/orca-theme.zsh`, `orca/bin/orca-theme`, `orca/themes/_template.json`, `orca/README.md`. The loader is sourced from `~/.zshrc` and the CLI is on PATH via `~/.config/orca/bin`. See `orca/README.md`.
 
@@ -23,7 +23,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 ### Shell & Terminal
 
 - **cmux/** - cmux terminal multiplexer helper config (`cmux.json` main config, `settings.json` settings, `notification-sound.sh` notification script).
-- **zsh/** - Zsh configuration files auto-sourced by `~/.zshrc`. Contains aliases (`aliases.zsh`), shell functions like `mkcd`, `extract`, `backup` (`functions.zsh`), tab completions for the `cc` function (`completions.zsh`), a quick Claude question helper `q()` (`claude.zsh`), and ngrok completions (`ngrok.zsh`).
+- **zsh/** - Zsh configuration files auto-sourced by `~/.zshrc`. Contains aliases (`aliases.zsh`), shell functions like `mkcd`, `extract` (`functions.zsh`), tab completions for `cc` and `backup` (`completions.zsh`), a quick Claude question helper `q()` (`claude.zsh`), and ngrok completions (`ngrok.zsh`).
 - **zplug-helpers/** - Custom Zsh plugin scripts: colored `ls` output, `.git/safe` PATH helper, and yarn/bin PATH exports.
 - **starship.toml** - Starship prompt config (disables Node.js/gcloud indicators, shows AWS profile).
 - **tmux/** - Tmux terminal multiplexer configuration.
@@ -47,6 +47,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 ### System Utilities
 
 - **alt-tab/** - AltTab window-switcher settings (`alt-tab.plist`, an exported `com.lwouis.alt-tab-macos` domain with machine-local keys stripped). Merged into the live prefs by chezmoi script `run_onchange_after_alt-tab-import.sh.tmpl`. After changing settings in the app, run `backup-alt-tab` to re-export, strip and `chezmoi add`.
+- **codenotch/** - Codenotch (notch AI-usage monitor) settings (`codenotch.plist`, an exported `com.vinz.codenotch` domain with machine-local, cached-usage and sign-in keys stripped). Merged into the live prefs by chezmoi script `run_onchange_after_codenotch-import.sh.tmpl`. After changing settings in the app, run `backup-codenotch`. Its `~/Library/Application Support/Codenotch/` (cost SQLite DBs, detected plans) is data, not settings, and is not tracked.
 - **karabiner/** - Karabiner-Elements keyboard remapping rules and complex modifications.
 - **aerospace/** - AeroSpace tiling window manager configuration.
 - **leader-key/** - Leader-key launcher config mapping key chords to apps (Arc, Slack, Spotify, etc.).
@@ -80,7 +81,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 
 ### Misc
 
-- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization), `backup-alt-tab` (export AltTab settings into chezmoi), `bootstrap-new-mac` (fresh-Mac setup; AirDrop it to the new Mac).
+- **bin/** - Custom scripts: `dotenv` (load .env files), `trim-png` (image optimization), `backup` (fzf multiselect over every `backup-*` script, all preselected; `backup codenotch alt-tab` runs just those, tab-completes items), `backup-alt-tab` (export AltTab settings into chezmoi), `backup-codenotch` (export Codenotch settings into chezmoi), `bootstrap-new-mac` (fresh-Mac setup; AirDrop it to the new Mac).
 - **configstore/** - Auto-generated config for npm CLI tools (Firebase, ngrok, yo).
 - **simple-update-notifier/** - Update check timestamps for nodemon.
 - **gatsby/** - Gatsby.js telemetry settings.

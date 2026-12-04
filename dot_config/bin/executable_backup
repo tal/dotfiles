@@ -1,0 +1,68 @@
+#!/bin/bash
+# backup — back up app settings into chezmoi by running the matching backup-<item> scripts.
+# Items are discovered from backup-* executables next to this script (e.g. backup-alt-tab).
+#
+# Usage:
+#   backup                       # pick items in an fzf multiselect (all preselected)
+#   backup codenotch alt-tab     # back up just these
+#   backup --all                 # back up everything, no picker
+#   backup --list                # print available items (used by zsh completion)
+#   backup [items] --no-add      # passed through: export + strip only, no chezmoi add
+
+set -euo pipefail
+
+bin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+list_items() {
+  local f
+  for f in "$bin_dir"/backup-*; do
+    [ -x "$f" ] && [ -f "$f" ] && echo "${f##*/backup-}"
+  done
+}
+
+items=()
+passthrough=()
+selection=pick
+for arg in "$@"; do
+  case "$arg" in
+    --list) list_items; exit 0 ;;
+    --all) selection=all ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) passthrough+=("$arg") ;;
+    *) items+=("$arg"); selection=named ;;
+  esac
+done
+
+available=()
+while IFS= read -r line; do available+=("$line"); done < <(list_items)
+[ ${#available[@]} -gt 0 ] || { echo "backup: no backup-* scripts found in $bin_dir" >&2; exit 1; }
+
+if [ "$selection" = all ]; then
+  items=("${available[@]}")
+elif [ "$selection" = pick ]; then
+  if [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null; then
+    picked="$(printf '%s\n' "${available[@]}" | fzf --multi --bind 'load:select-all' \
+      --height=~40% --layout=reverse --border --prompt='backup> ' \
+      --header='TAB toggle · ctrl-a all · ctrl-d none · ENTER run' \
+      --bind 'ctrl-a:select-all,ctrl-d:deselect-all')" || { echo "backup: cancelled." >&2; exit 130; }
+    while IFS= read -r line; do [ -n "$line" ] && items+=("$line"); done <<<"$picked"
+    [ ${#items[@]} -gt 0 ] || { echo "backup: nothing selected." >&2; exit 0; }
+  else
+    items=("${available[@]}")
+  fi
+fi
+
+for item in "${items[@]}"; do
+  [ -x "$bin_dir/backup-$item" ] || { echo "backup: unknown item '$item' (available: ${available[*]})" >&2; exit 2; }
+done
+
+failed=()
+for item in "${items[@]}"; do
+  echo "==> $item"
+  "$bin_dir/backup-$item" ${passthrough[@]+"${passthrough[@]}"} || failed+=("$item")
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "backup: failed: ${failed[*]}" >&2
+  exit 1
+fi
