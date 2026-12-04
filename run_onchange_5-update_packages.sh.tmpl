@@ -11,20 +11,24 @@ fi
 
 # Failures here never stop `chezmoi apply`: this script always exits 0 so the
 # scripts after it still run. Errors go to $errors, and
-# run_after_zz-report-brew-errors.sh prints them again at the end of the apply.
+# run_after_zz-report-script-errors.sh prints them again at the end of the apply.
+HOMEBREW_BUNDLE_FILE="{{ .chezmoi.sourceDir }}/Brewfile"
 log_dir="$HOME/Library/Logs/chezmoi"
 log="$log_dir/brew-bundle.log"
-errors="$log_dir/brew-bundle-errors.txt"
+errors="$log_dir/brew-bundle.errors"
 mkdir -p "$log_dir"
 rm -f "$errors"
 
 fail() {
   printf '%s\n' "$@" >> "$errors"
   printf '\033[1;31m⚠️  brew bundle: %s\033[0m\n' "$@" >&2
+  {
+    echo "chezmoi will not rerun this until the Brewfile changes. Retry with:"
+    echo "  brew bundle install --file=\"$HOMEBREW_BUNDLE_FILE\" --no-upgrade"
+  } >> "$errors"
   exit 0
 }
 
-HOMEBREW_BUNDLE_FILE="{{ .chezmoi.sourceDir }}/Brewfile"
 echo "Brewfile changed, updating packages from $HOMEBREW_BUNDLE_FILE..."
 [ -f "$HOMEBREW_BUNDLE_FILE" ] || fail "Brewfile not found at $HOMEBREW_BUNDLE_FILE"
 command -v brew &> /dev/null || fail "Homebrew is not installed. Please install it first."
