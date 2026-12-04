@@ -355,7 +355,6 @@ mas "Soulver", id: 1508732804
 mas "SourceryPro", id: 1561780836
 mas "Speediness", id: 1596706466
 mas "SQLiteFlow", id: 1378587993
-mas "StopTheMadness", id: 1376402589
 mas "Structured", id: 1499198946
 mas "Things", id: 904280696
 mas "Timery", id: 1425368544

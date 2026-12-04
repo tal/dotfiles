@@ -11,3 +11,7 @@
 | Keynote | 409183694 | Apple app; also "No apps found" in mas |
 | TestFlight | 899247664 | Apple app |
 | Transporter | 1450874784 | Apple app |
+| StopTheMadness | 1376402589 | "No apps found in the App Store" in mas |
+
+## Still failing (not changed)
+- `swiftlint` needs the full Xcode app. Installing just the Command Line Tools isn't enough.
