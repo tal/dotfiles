@@ -140,7 +140,6 @@ brew "swiftformat"
 # Swift code generator for assets, storyboards, Localizable.strings, etc.
 brew "swiftgen"
 # Tool to enforce Swift style and conventions
-brew "swiftlint"
 # Modernized, complete, self-contained TeX/LaTeX engine
 brew "tectonic"
 # User interface to the TELNET protocol

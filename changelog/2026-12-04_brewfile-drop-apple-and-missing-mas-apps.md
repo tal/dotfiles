@@ -13,5 +13,4 @@
 | Transporter | 1450874784 | Apple app |
 | StopTheMadness | 1376402589 | "No apps found in the App Store" in mas |
 
-## Still failing (not changed)
-- `swiftlint` needs the full Xcode app. Installing just the Command Line Tools isn't enough.
+| swiftlint (brew) | — | Needs the full Xcode app; Command Line Tools aren't enough (same reason `sourcery` was dropped) |
