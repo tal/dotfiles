@@ -1,22 +1,19 @@
 #!/bin/bash
 
-# Check if we have permission to access System Events, and prompt if not
+# Login items only need Automation access to System Events (not Accessibility).
+# Reading the login items is harmless and shows the Automation dialog if needed.
 check_permissions() {
     echo "Checking System Events permissions..."
-    
-    # Try to trigger the permission dialog by using System Events
-    if ! osascript -e 'tell application "System Events" to keystroke "a"' 2>/dev/null; then
-        echo "❌ Permission denied or dialog needs to be approved."
+
+    if ! err=$(osascript -e 'tell application "System Events" to get name of every login item' 2>&1 >/dev/null); then
+        echo "❌ Can't control System Events: $err"
         echo ""
-        echo "To trigger the permission dialog, you can:"
-        echo "1. Run: osascript -e 'tell application \"System Events\" to keystroke \"a\"'"
-        echo "2. Or reset permissions with: /usr/bin/tccutil reset AppleEvents"
-        echo "3. Then restart your terminal and re-run this script"
-        echo ""
-        echo "If you see the permission dialog, click 'OK' to grant access."
+        echo "Allow your terminal in System Settings → Privacy & Security → Automation → System Events,"
+        echo "or reset the prompt with: tccutil reset AppleEvents"
+        echo "Then re-run: chezmoi apply"
         exit 1
     fi
-    
+
     echo "✅ System Events permissions granted"
 }
 
