@@ -86,8 +86,8 @@
         {
           "iconPath" : "calendar",
           "key" : "g",
-          "type" : "url",
-          "value" : "https://calendar.google.com"
+          "type" : "application",
+          "value" : "/Users/tal/Applications/Chrome Apps.localized/Google Calendar.app"
         },
         {
           "key" : "t",
@@ -159,6 +159,11 @@
           "key" : "c",
           "type" : "application",
           "value" : "/Applications/Claude.app"
+        },
+        {
+          "key" : "d",
+          "type" : "application",
+          "value" : "/Applications/Claude Duet.app"
         },
         {
           "key" : "o",
