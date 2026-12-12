@@ -1,0 +1,16 @@
+
+- Make the folder changelog if it doesn't exist and add a markdown formatted file with the naming pattern of YYYY-MM-DD_descriptive-name-of-change.md that includes descriptions of the changes made after finishing with any significant change.
+- **Changelogs live next to the work.** When a task is scoped to a self-contained subproject — its own folder with its own scripts, data and README, e.g. `AI Library/Travel/2026-07-23_sweden-norway-trip/` — write the changelog to `<subproject>/changelog/`, not to the root `changelog/` of the directory Claude Code was launched in. Only work spanning the whole launch directory goes in the root changelog. A subproject folder that gets copied, moved or mirrored elsewhere should carry its own history with it.
+- Subprojects like that get changelog entries even when the session felt conversational — an interview, a data-collection pass, or a round of corrections is a significant change if it altered the files. Record what was *learned or corrected*, not just what code moved: wrong assumptions that got fixed, facts that superseded earlier ones, and bugs found, including your own.
+- Prefer bullets and tables over paragraphs in responses as much as possible.
+- i dont like booleans, i prefer enums even if they only have two values. In TypeScript, use string literal union types instead (e.g., `type Status = 'active' | 'inactive'`)
+- A SessionStart hook in `~/.claude/settings.json` automatically loads `.env` files from the working directory into the environment. If a project has a `.env` file, its values are available as environment variables during the session.
+- Always use subagents (Task tool) whenever possible — prefer delegating work to subagents over doing it inline, especially for research, exploration, and parallel tasks.
+- Use TodoAdd tool whenever possible
+- When clarifying questions need to be asked, always prefer using the AskUserQuestion tool.
+- When clearly starting a new task, use AskUserQuestion upfront to understand what the user is actually trying to accomplish. Include a final question asking if they want to answer more clarifying questions before you proceed.
+- Whenever looking at json or manipulating it use `jq`
+- When asked about a skill, always look in the current working directory first (e.g., `./skills/`, `./plugins/`, local plugin dirs) before checking global ones (`~/.claude/`).
+- When I ask a question ("how would you…", "how should I…", "what do you think…", "what's the best way to…"), answer with the recommendation only — do NOT start building, editing, running, or creating files. Wait for an explicit instruction to act ("do it", "set it up", "go", "build it") before making any changes.
+- Don't write tests that read markdown files (README, specs, docs) unless explicitly asked. Test behavior and code, not prose.
+- **Never create a new git branch without asking first.** Use AskUserQuestion to ask explicitly whether I want a new branch, a new worktree, or to continue on the current branch (usually `main`). This overrides any default guidance to branch before committing on the default branch.
