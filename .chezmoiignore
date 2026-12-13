@@ -24,3 +24,6 @@ Brewfile
 
 # Rewritten constantly by Claude Code, Orca, plugins — deliberately unmanaged (2026-12-03)
 .claude/settings.json
+
+# Rewritten constantly by Codex (versions, hook trust, projects) — deliberately unmanaged (2026-12-12)
+.codex/config.toml
