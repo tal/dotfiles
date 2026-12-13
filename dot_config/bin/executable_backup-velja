@@ -1,0 +1,70 @@
+#!/bin/bash
+# backup-velja — export Velja's live settings to ~/.config/velja/velja.plist,
+# keeping only known settings (the chezmoi repo is public and this domain holds
+# browsing history), and `chezmoi add` it.
+# Restore side: run_onchange_after_velja-import.sh.tmpl in the chezmoi source.
+#
+# Usage:
+#   backup-velja            # export, filter, chezmoi add, show the diff
+#   backup-velja --no-add   # export + filter only; leave chezmoi alone
+
+set -euo pipefail
+
+domain=com.sindresorhus.Velja
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/velja/velja.plist"
+mode=add
+case "${1:-}" in
+  "") ;;
+  --no-add) mode=no-add ;;
+  -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "backup-velja: unknown option: $1" >&2; exit 2 ;;
+esac
+
+defaults read "$domain" >/dev/null 2>&1 || { echo "backup-velja: no '$domain' prefs found — is Velja installed?" >&2; exit 1; }
+
+mkdir -p "$(dirname "$dest")"
+tmp="$(mktemp -t backup-velja)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp"
+
+# Allowlist, not a strip list: `history` is URLs the user opened, and a future Velja
+# version could add another private key. Unknown keys are reported, never exported.
+python3 -I - "$tmp" "$dest" <<'PY'
+import plistlib, sys
+src, dest = sys.argv[1], sys.argv[2]
+d = plistlib.load(open(src, 'rb'))
+keep = {
+    'defaultBrowser', 'alternativeBrowser', 'preferredBrowsers', 'rules',
+    'promptShortcuts', 'promptShowBrowserNames', 'promptShowURL', 'prompt_iconSize',
+    'appStoreApp', 'discordApp', 'figmaApp', 'googleMeetApp', 'mastodonApp',
+    'musicApp', 'spotifyApp', 'zoomApp', 'transformMusicLinks',
+    'removeMailtoOnClipboard', 'removeTrackingParametersOnClipboard',
+    'isHistoryEnabled', 'menuBarIcon',
+}
+# Private data or per-machine state (bookmarks are sandbox grants tied to this Mac).
+known_junk = {
+    'history', 'userLog', 'rulesBackup', 'browserProfileDirectorySandboxURLBookmark',
+    'userApplicationsDirectoryBookmark', 'com_apple_SwiftUI_Settings_selectedTabIndex',
+}
+out = {k: v for k, v in d.items() if k in keep}
+unknown = sorted(k for k in d if k not in keep | known_junk and not k.startswith(('SS', 'NS')))
+plistlib.dump(out, open(dest, 'wb'), fmt=plistlib.FMT_XML, sort_keys=True)
+print(f"backup-velja: saved {len(out)} settings to {dest} (left out {len(d) - len(out)} private/machine-local keys)")
+if unknown:
+    print("backup-velja: unrecognized keys NOT saved; add real settings to `keep`: " + ', '.join(unknown))
+PY
+
+[ "$mode" = add ] || exit 0
+
+chezmoi add "$dest"
+src="$(chezmoi source-path "$dest")"
+repo="$(chezmoi source-path)"
+if git -C "$repo" ls-files --others --exclude-standard -- "$src" | grep -q .; then
+  echo "backup-velja: $src is new (not committed yet)."
+elif git -C "$repo" diff --quiet -- "$src"; then
+  echo "backup-velja: no changes vs. the last commit."
+else
+  echo "backup-velja: changes (check rule test URLs for anything private before committing):"
+  git -C "$repo" --no-pager diff --stat -- "$src"
+  git -C "$repo" --no-pager diff -- "$src"
+fi

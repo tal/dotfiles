@@ -1,0 +1,38 @@
+#!/bin/bash
+# Merge tracked Velja settings (~/.config/velja/velja.plist) into the live
+# com.sindresorhus.Velja domain, then restart Velja. Merging (not a raw
+# `defaults import`) keeps machine-local keys: history, sandbox bookmarks, window frames.
+# Re-runs whenever the tracked plist changes:
+# velja.plist hash: {{ include "dot_config/velja/velja.plist" | sha256sum }}
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || exit 0
+
+domain=com.sindresorhus.Velja
+tracked="$HOME/.config/velja/velja.plist"
+[ -f "$tracked" ] || exit 0
+
+running=no
+pgrep -xq Velja && running=yes
+if [ "$running" = yes ]; then
+  echo "Velja: quitting before applying settings…"
+  osascript -e 'quit app "Velja"' || true
+  for _ in $(seq 1 20); do pgrep -xq Velja || break; sleep 0.5; done
+fi
+
+tmp="$(mktemp -t velja)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp" 2>/dev/null || plutil -create xml1 "$tmp"
+python3 -I - "$tmp" "$tracked" <<'PY'
+import plistlib, sys
+live_path, tracked_path = sys.argv[1], sys.argv[2]
+live = plistlib.load(open(live_path, 'rb'))
+live.update(plistlib.load(open(tracked_path, 'rb')))
+plistlib.dump(live, open(live_path, 'wb'))
+PY
+defaults import "$domain" "$tmp"
+echo "Velja: settings applied."
+
+if [ "$running" = yes ]; then
+  open -a Velja
+fi
+exit 0

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>alternativeBrowser</key>
+	<string>prompt</string>
+	<key>appStoreApp</key>
+	<string>browser:com.apple.AppStore</string>
+	<key>defaultBrowser</key>
+	<string>prompt</string>
+	<key>discordApp</key>
+	<string>browser:com.hnc.Discord</string>
+	<key>figmaApp</key>
+	<string>browser:com.figma.Desktop</string>
+	<key>googleMeetApp</key>
+	<string>browser:com.google.Chrome</string>
+	<key>isHistoryEnabled</key>
+	<true/>
+	<key>mastodonApp</key>
+	<string>defaultBrowser</string>
+	<key>menuBarIcon</key>
+	<string>switch</string>
+	<key>musicApp</key>
+	<string>defaultBrowser</string>
+	<key>preferredBrowsers</key>
+	<array>
+		<string>browser:dk.kildahl.cra</string>
+		<string>browser:com.apple.Safari</string>
+		<string>browser:com.google.Chrome</string>
+		<string>browser:app.zen-browser.zen</string>
+	</array>
+	<key>promptShortcuts</key>
+	<dict>
+		<key>app.zen-browser.zen</key>
+		<string>z</string>
+		<key>com.apple.Safari</key>
+		<string>s</string>
+		<key>com.google.Chrome</key>
+		<string>c</string>
+		<key>com.google.Chrome.beta</key>
+		<string>b</string>
+		<key>com.openai.atlas</key>
+		<string>a</string>
+	</dict>
+	<key>promptShowBrowserNames</key>
+	<false/>
+	<key>promptShowURL</key>
+	<true/>
+	<key>prompt_iconSize</key>
+	<string>medium</string>
+	<key>removeMailtoOnClipboard</key>
+	<true/>
+	<key>removeTrackingParametersOnClipboard</key>
+	<true/>
+	<key>rules</key>
+	<array>
+		<string>{"forceNewWindow":false,"id":"E6ECB5FE-AB94-4B92-A518-AD9C0B619704","isEnabled":false,"isTransformScriptEnabled":false,"matchers":[{"fixture":"instagram.com\/reel\/DXstVswjXAJ\/","id":"08BA0E50-BB44-4282-B86D-00CBE9E9F3FF","kind":"urlPrefix","pattern":"instagram.com\/reel"},{"fixture":"","id":"AD1E7132-7BE6-4A06-AE24-3D1BCFE32158","kind":"urlPrefix","pattern":"instagram.com\/p\/"}],"onlyFromAirdrop":false,"openInBackground":true,"openTarget":"browser:org.hammerspoon.Hammerspoon","runAfterBuiltinRules":false,"sourceApps":["com.sindresorhus.Hyperduck"],"title":"Instagram Autodownload","transformScript":"\/\/ Example: Redirect to different host\n\/\/ $.url.hostname = 'new-domain.com';","transformTestURL":"https:\/\/example.com\/page"}</string>
+		<string>{"forceNewWindow":false,"id":"F2C4B6AB-E223-4157-B0BB-686AAF998207","isEnabled":false,"isTransformScriptEnabled":false,"matchers":[{"fixture":"apple.com","id":"1D85D98E-444E-4434-A0B3-DBB35CC30390","kind":"hostSuffix","pattern":"apple.com"}],"onlyFromAirdrop":false,"openInBackground":false,"openTarget":"browser:com.apple.Safari","runAfterBuiltinRules":false,"sourceApps":[],"title":"Apple.com in safari","transformScript":"","transformTestURL":""}</string>
+	</array>
+	<key>spotifyApp</key>
+	<string>browser:com.spotify.client</string>
+	<key>transformMusicLinks</key>
+	<false/>
+	<key>zoomApp</key>
+	<string>browser:us.zoom.xos</string>
+</dict>
+</plist>
