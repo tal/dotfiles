@@ -41,4 +41,10 @@ defaults write com.apple.dock wvous-bl-modifier -int 0
 # Leader Key: read config from the chezmoi-managed ~/.config/leader-key
 # (the app defaults to ~/Library/Application Support/Leader Key otherwise)
 defaults write com.brnbw.Leader-Key configDir -string "$HOME/.config/leader-key"
-if pgrep -xq "Leader Key"; then killall "Leader Key" && open -a "Leader Key"; fi
+# Wait for it to quit before reopening: `open` right after `killall` races the
+# exiting process and fails with LaunchServices error -600.
+if pgrep -xq "Leader Key"; then
+  osascript -e 'quit app "Leader Key"' || killall "Leader Key" || true
+  for _ in $(seq 1 20); do pgrep -xq "Leader Key" || break; sleep 0.5; done
+  open -a "Leader Key" || echo "Leader Key: could not relaunch; open it by hand." >&2
+fi
