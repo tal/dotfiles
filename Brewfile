@@ -210,6 +210,8 @@ cask "bruno"
 cask "canario"
 # Anthropic's official Claude AI desktop app
 cask "claude"
+# Anthropic's AI agent desktop app
+cask "claude-duet"
 # Screen capturing tool
 cask "cleanshot"
 # Disk space visualiser
