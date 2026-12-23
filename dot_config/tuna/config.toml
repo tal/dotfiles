@@ -39,12 +39,12 @@ custom = []
     carbonModifiers = 4096
 
 [[leaderMode.bindings]]
-iconPath = '/Applications/Arc.app'
+iconPath = '/Applications/Cra.app'
 key = 'w'
 
     [[leaderMode.bindings.children]]
     key = 'w'
-    url = 'tuna://run/TunaCore.AllApplicationsCatalog.Arc/Open'
+    url = 'tuna://run/TunaCore.AllApplicationsCatalog.Cra/Open'
 
     [[leaderMode.bindings.children]]
     key = 'c'

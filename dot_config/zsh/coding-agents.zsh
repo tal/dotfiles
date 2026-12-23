@@ -353,7 +353,9 @@ cc() {
   local -a envprefix
   (( ${#_ca_env} )) && envprefix=(env "${_ca_env[@]}")
 
-  "${envprefix[@]}" claude --allow-dangerously-skip-permissions --chrome "${final[@]}"
+  # Ctrl+G opens the prompt in Orca (see ~/.config/bin/orca-edit).
+  VISUAL="$HOME/.config/bin/orca-edit" EDITOR="$HOME/.config/bin/orca-edit" \
+    "${envprefix[@]}" claude --allow-dangerously-skip-permissions --chrome "${final[@]}"
 }
 
 # cx function: codex counterpart to cc. Always runs with --yolo

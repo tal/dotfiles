@@ -50,7 +50,7 @@ To edit `~/.zshrc`, make changes to the chezmoi source file at `~/.local/share/c
 - **codenotch/** - Codenotch (notch AI-usage monitor) settings (`codenotch.plist`, an exported `com.vinz.codenotch` domain with machine-local, cached-usage and sign-in keys stripped). Merged into the live prefs by chezmoi script `run_onchange_after_codenotch-import.sh.tmpl`. After changing settings in the app, run `backup-codenotch`. Its `~/Library/Application Support/Codenotch/` (cost SQLite DBs, detected plans) is data, not settings, and is not tracked.
 - **karabiner/** - Karabiner-Elements keyboard remapping rules and complex modifications.
 - **aerospace/** - AeroSpace tiling window manager configuration.
-- **leader-key/** - Leader-key launcher config mapping key chords to apps (Arc, Slack, Spotify, etc.).
+- **leader-key/** - Leader-key launcher config mapping key chords to apps (Cra, Slack, Spotify, etc.).
 - **htop/** - htop process monitor display preferences.
 - **nnn/** - nnn file manager bookmarks, plugins, sessions.
 - **lsd/** - LSD (LSDeluxe) file lister config (tree layout, fancy icons, git column, date/size display).

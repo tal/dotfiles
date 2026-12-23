@@ -3,11 +3,6 @@
     {
       "actions" : [
         {
-          "key" : "a",
-          "type" : "application",
-          "value" : "/Applications/Arc.app"
-        },
-        {
           "key" : "s",
           "type" : "application",
           "value" : "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app"

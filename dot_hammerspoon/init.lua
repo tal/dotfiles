@@ -618,7 +618,7 @@ end
 
 -- Video hosts we hand to the yt-dlp lane. Instagram reels/tv plus the common
 -- yt-dlp-supported sites. Instagram /p/ photo posts are handled separately
--- (carousel lane); anything matching none of these is opened in Arc instead.
+-- (carousel lane); anything matching none of these is opened in Cra instead.
 local VIDEO_URL_PATTERNS = {
   "instagram%.com/reel",
   "instagram%.com/tv/",
@@ -631,7 +631,7 @@ local VIDEO_URL_PATTERNS = {
   "reddit%.com/",
 }
 
-local ARC_BUNDLE_ID = "company.thebrowser.Browser"
+local FALLBACK_BROWSER_BUNDLE_ID = "dk.kildahl.cra"
 
 local function matchesAny(url, patterns)
   for _, pat in ipairs(patterns) do
@@ -640,21 +640,21 @@ local function matchesAny(url, patterns)
   return false
 end
 
--- Fallback for URLs we don't download: hand them back to Arc to open normally.
-local function openInArc(url)
-  log("dispatch: no download match → opening in Arc: %s", url)
-  local ok = hs.urlevent.openURLWithBundle(url, ARC_BUNDLE_ID)
+-- Fallback for URLs we don't download: hand them to Cra to open normally.
+local function openInFallbackBrowser(url)
+  log("dispatch: no download match → opening in Cra: %s", url)
+  local ok = hs.urlevent.openURLWithBundle(url, FALLBACK_BROWSER_BUNDLE_ID)
   if not ok then
-    logFail("dispatch: openURLWithBundle failed for %s, falling back to `open -a Arc`", url)
-    hs.execute("open -a Arc '" .. string.gsub(url, "'", "'\\''") .. "'")
+    logFail("dispatch: openURLWithBundle failed for %s, falling back to `open -a Cra`", url)
+    hs.execute("open -a Cra '" .. string.gsub(url, "'", "'\\''") .. "'")
   end
-  hs.notify.show("Opened in Arc 🌐", "", url)
+  hs.notify.show("Opened in Cra 🌐", "", url)
 end
 
 -- Branch by URL shape:
 --   instagram.com/p/      → image carousel → gallery-dl → sort-images
 --   instagram reels/tv + common video hosts → yt-dlp → sort-videos
---   anything else         → kicked back out to Arc to open normally
+--   anything else         → kicked back out to Cra to open normally
 local function dispatchURL(url)
   if string.match(url, "instagram%.com/p/") then
     log("dispatch: /p/ post → gallery-dl carousel lane")
@@ -663,7 +663,7 @@ local function dispatchURL(url)
     log("dispatch: → yt-dlp video lane")
     downloadURL(url)
   else
-    openInArc(url)
+    openInFallbackBrowser(url)
   end
 end
 

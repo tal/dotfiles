@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Blocking $EDITOR for Orca (used by `cc` for Claude Code's Ctrl+G).
+# Orca only opens files inside a worktree, so edit a copy in $PWD and copy it
+# back. Falls back to vim when Orca can't open it.
+tmp="$PWD/.orca-prompt-$$.md"
+cp "$1" "$tmp" || exec vim "$1"
+if orca file open "$tmp" --focus >/dev/null 2>&1; then
+  read -rs "?Save in Orca, then press Enter here... " </dev/tty
+  cp "$tmp" "$1" && rm -f "$tmp"
+else
+  rm -f "$tmp"
+  exec vim "$1"
+fi
