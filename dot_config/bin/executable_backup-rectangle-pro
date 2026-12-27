@@ -1,0 +1,85 @@
+#!/bin/bash
+# backup-rectangle-pro — export Rectangle Pro's live settings to
+# ~/.config/rectangle-pro/rectangle-pro.plist, keeping only known settings (the chezmoi
+# repo is public and this domain holds license data), and `chezmoi add` it.
+# Restore side: run_onchange_after_rectangle-pro-import.sh.tmpl in the chezmoi source.
+#
+# Usage:
+#   backup-rectangle-pro            # export, filter, chezmoi add, show the diff
+#   backup-rectangle-pro --no-add   # export + filter only; leave chezmoi alone
+
+set -euo pipefail
+
+domain=com.knollsoft.Hookshot # Rectangle Pro's original name
+dest="${XDG_CONFIG_HOME:-$HOME/.config}/rectangle-pro/rectangle-pro.plist"
+mode=add
+case "${1:-}" in
+  "") ;;
+  --no-add) mode=no-add ;;
+  -h|--help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "backup-rectangle-pro: unknown option: $1" >&2; exit 2 ;;
+esac
+
+defaults read "$domain" >/dev/null 2>&1 || { echo "backup-rectangle-pro: no '$domain' prefs found — is Rectangle Pro installed?" >&2; exit 1; }
+
+mkdir -p "$(dirname "$dest")"
+tmp="$(mktemp -t backup-rectangle-pro)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp"
+
+# Allowlist, not a strip list, so license data can't leak through a new key.
+# Unknown keys are reported, never exported.
+python3 -I - "$tmp" "$dest" <<'PY'
+import plistlib, sys
+src, dest = sys.argv[1], sys.argv[2]
+d = plistlib.load(open(src, 'rb'))
+keep = {
+    'actionAdjacentResizing', 'adjacentResizing', 'allowAnyShortcut', 'analogAdjacentResizing',
+    'appSpecs', 'applyGapToEdges', 'autoRestartOnWake', 'autoSaveRestoreDisplayLayout',
+    'contextMenuShortcut', 'cycleSizesIsChanged', 'dropPaneLocation',
+    'footprintAnimationDurationMultiplier', 'gestures', 'hapticFeedbackOnSnap',
+    'hookshotStatusIcon', 'iCloudSync', 'landscapeSnapAreas', 'launchOnLogin',
+    'longReticleSpec', 'mainReticleSpec', 'manualSpecs', 'menuActionVisibility',
+    'menuCategoryVisibility', 'modifierUpCancelsRepetition', 'moveCursorAcrossDisplays',
+    'quickActions', 'restToOneTouches', 'reticle', 'reticleColor', 'reticleDisplayMinDist',
+    'reticleSize', 'safeAreaSize', 'selectedCycleSizes', 'snapPanelActions', 'stashEnabled',
+    'stashHideCursorWindow', 'stashHideTime', 'stashHideUsingMod', 'stashInMenu',
+    'stashShowTime', 'stashTabs', 'throwScrollResize', 'todo', 'todoApplication',
+    'todoSidebarWidth', 'togggleTodoShortcut', 'unhideStashedWhenFrontmost',
+    'winModFlags', 'windowSnapping',
+}
+# License data, per-machine state, and one-time notices.
+known_junk = {
+    'fld', 'displayCache', 'todoWindowTitle', 'todoMode', 'lastCloudSync', 'lastVersion',
+    'internalTilingNotified', 'notifiedOfProblemApps', 'removeLayoutAlertShown',
+}
+
+# Keyboard shortcuts are one key per action; an empty dict means "cleared", which
+# differs from a missing key (the app default), so keep those too.
+def is_shortcut(v):
+    return isinstance(v, dict) and v.keys() <= {'keyCode', 'modifierFlags', 'type'}
+
+junk_prefixes = ('NS', 'SU', 'Paddle')
+out = {k: v for k, v in d.items()
+       if k not in known_junk and not k.startswith(junk_prefixes) and (k in keep or is_shortcut(v))}
+unknown = sorted(k for k in d if k not in out and k not in known_junk and not k.startswith(junk_prefixes))
+plistlib.dump(out, open(dest, 'wb'), fmt=plistlib.FMT_XML, sort_keys=True)
+print(f"backup-rectangle-pro: saved {len(out)} settings to {dest} (left out {len(d) - len(out)} private/machine-local keys)")
+if unknown:
+    print("backup-rectangle-pro: unrecognized keys NOT saved; add real settings to `keep`: " + ', '.join(unknown))
+PY
+
+[ "$mode" = add ] || exit 0
+
+chezmoi add "$dest"
+src="$(chezmoi source-path "$dest")"
+repo="$(chezmoi source-path)"
+if git -C "$repo" ls-files --others --exclude-standard -- "$src" | grep -q .; then
+  echo "backup-rectangle-pro: $src is new (not committed yet)."
+elif git -C "$repo" diff --quiet -- "$src"; then
+  echo "backup-rectangle-pro: no changes vs. the last commit."
+else
+  echo "backup-rectangle-pro: changes:"
+  git -C "$repo" --no-pager diff --stat -- "$src"
+  git -C "$repo" --no-pager diff -- "$src"
+fi

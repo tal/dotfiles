@@ -1,0 +1,38 @@
+#!/bin/bash
+# Merge tracked Rectangle Pro settings (~/.config/rectangle-pro/rectangle-pro.plist) into the live
+# com.knollsoft.Hookshot domain, then restart Rectangle Pro. Merging (not a raw
+# `defaults import`) keeps machine-local keys: license, display cache, window frames.
+# Re-runs whenever the tracked plist changes:
+# rectangle-pro.plist hash: {{ include "dot_config/rectangle-pro/rectangle-pro.plist" | sha256sum }}
+set -euo pipefail
+[ "$(uname)" = "Darwin" ] || exit 0
+
+domain=com.knollsoft.Hookshot
+tracked="$HOME/.config/rectangle-pro/rectangle-pro.plist"
+[ -f "$tracked" ] || exit 0
+
+running=no
+pgrep -xq "Rectangle Pro" && running=yes
+if [ "$running" = yes ]; then
+  echo "Rectangle Pro: quitting before applying settings…"
+  osascript -e 'quit app "Rectangle Pro"' || true
+  for _ in $(seq 1 20); do pgrep -xq "Rectangle Pro" || break; sleep 0.5; done
+fi
+
+tmp="$(mktemp -t rectangle-pro)"
+trap 'rm -f "$tmp"' EXIT
+defaults export "$domain" "$tmp" 2>/dev/null || plutil -create xml1 "$tmp"
+python3 -I - "$tmp" "$tracked" <<'PY'
+import plistlib, sys
+live_path, tracked_path = sys.argv[1], sys.argv[2]
+live = plistlib.load(open(live_path, 'rb'))
+live.update(plistlib.load(open(tracked_path, 'rb')))
+plistlib.dump(live, open(live_path, 'wb'))
+PY
+defaults import "$domain" "$tmp"
+echo "Rectangle Pro: settings applied."
+
+if [ "$running" = yes ]; then
+  open -a "Rectangle Pro"
+fi
+exit 0
