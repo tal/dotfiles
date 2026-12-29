@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # trim — crop empty space from the edges of images.
 #
-#   trim [--square] <image>...   writes <name>.trimmed.<ext> next to each input
+#   trim [--tight] <image>...   writes <name>.trimmed.<ext> next to each input
 #
 # Images with transparency are cropped to the pixels more opaque than
 # TRIM_ALPHA (default 5%), so near-invisible haze at the edges, common in
@@ -9,10 +9,10 @@
 # cropped with ImageMagick's -trim against the corner color, within TRIM_FUZZ
 # (default 5%). Files without an extension get one from their real format.
 #
-# --square pads the cropped image back out to a square with the content
-# centered, on a transparent background (or the corner color without alpha).
-# Use it for Slack emoji and avatars: they show any image inside a square, so a
-# wide crop otherwise ends up small with empty bands.
+# By default the crop is padded back out to the original image's aspect ratio,
+# with the content centered, on a transparent background (or the corner color
+# without alpha). A square image stays square, which is what Slack emoji and
+# avatars need. --tight skips the padding and keeps the tightest crop.
 #
 # Metadata (EXIF etc.) is stripped from the output.
 set -euo pipefail
@@ -20,12 +20,13 @@ set -euo pipefail
 name=${0:t}
 alpha_cutoff=${TRIM_ALPHA:-5%}
 fuzz=${TRIM_FUZZ:-5%}
-shape=tight
+shape=keep-aspect
 
 usage() {
-  print -u2 "usage: $name [--square] <image>..."
+  print -u2 "usage: $name [--tight] <image>..."
   print -u2 "  writes <name>.trimmed.<ext> next to each image"
-  print -u2 "  --square  center the cropped content on a square canvas"
+  print -u2 "  default   pad the crop to the original aspect ratio, content centered"
+  print -u2 "  --tight   crop as tightly as possible, ignoring the aspect ratio"
   print -u2 "  env: TRIM_ALPHA (default 5%), TRIM_FUZZ (default 5%)"
 }
 
@@ -33,7 +34,7 @@ files=()
 for arg in "$@"; do
   case $arg in
     -h|--help) usage; exit 0 ;;
-    -s|--square) shape=square ;;
+    -t|--tight) shape=tight ;;
     -*) print -u2 "$name: unknown option $arg"; usage; exit 1 ;;
     *) files+=("$arg") ;;
   esac
@@ -83,9 +84,11 @@ for src in "${files[@]}"; do
   fi
 
   pad=()
-  if [[ $shape == square ]]; then
-    size=$(magick "${src}[0]" "${crop[@]}" -format '%[fx:max(w,h)]' info:)
-    pad=(-background "$background" -gravity center -extent "${size}x${size}")
+  if [[ $shape == keep-aspect ]]; then
+    # Smallest canvas with the original W:H ratio that fits the crop.
+    ratio=$(magick identify -format '%[fx:w/h]' "${src}[0]")
+    canvas=$(magick "${src}[0]" "${crop[@]}" -format "%[fx:w/h>=$ratio ? w : ceil(h*$ratio)]x%[fx:w/h>=$ratio ? ceil(w/$ratio) : h]" info:)
+    pad=(-background "$background" -gravity center -extent "$canvas")
   fi
 
   magick "${src}[0]" "${crop[@]}" "${pad[@]}" -strip "$out"

@@ -22,3 +22,8 @@
 - Added `--square` (`-s`): crops as before, then pads to max(w,h) square with the content centered, on a transparent background (corner color for images without alpha). Default output stays a tight crop.
 - Output now drops metadata (`-strip`). The otter carried a 6 KB EXIF chunk from the image generator.
 - Tested: `trim --square otter-thumbs-up` → 872×872, content box 872×607 at y=132 (132px above, 133px below). JPEG box test → 81×71 tight, 81×81 with `-s`.
+
+## Follow-up: keep the aspect ratio by default, `--tight` for the tightest crop
+- Tal asked for the default to keep the aspect ratio. The crop is now padded back to the original image's W:H ratio (smallest such canvas that fits the content), centered. Square images stay square, so `--square` was removed as redundant.
+- `--tight` (`-t`) gives the old behaviour: the tightest crop, any shape.
+- Tested: high-res otter 1024×1024 → 930×930 default, 930×546 with `--tight`. 300×200 JPEGs → 107×71 and 261×174 (both 3:2) by default, 261×21 with `-t`.
