@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # trim — crop empty space from the edges of images.
 #
-#   trim [--tight] <image>...   writes <name>.trimmed.<ext> next to each input
+#   trim [--tight|--square] <image>...   writes <name>.trimmed.<ext> next to each input
 #
 # Images with transparency are cropped to the pixels more opaque than
 # TRIM_ALPHA (default 5%), so near-invisible haze at the edges, common in
@@ -13,6 +13,7 @@
 # with the content centered, on a transparent background (or the corner color
 # without alpha). A square image stays square, which is what Slack emoji and
 # avatars need. --tight skips the padding and keeps the tightest crop.
+# --square pads to a square instead, whatever the original shape.
 #
 # Metadata (EXIF etc.) is stripped from the output.
 set -euo pipefail
@@ -23,10 +24,11 @@ fuzz=${TRIM_FUZZ:-5%}
 shape=keep-aspect
 
 usage() {
-  print -u2 "usage: $name [--tight] <image>..."
+  print -u2 "usage: $name [--tight|--square] <image>..."
   print -u2 "  writes <name>.trimmed.<ext> next to each image"
   print -u2 "  default   pad the crop to the original aspect ratio, content centered"
   print -u2 "  --tight   crop as tightly as possible, ignoring the aspect ratio"
+  print -u2 "  --square  pad the crop to a square, content centered"
   print -u2 "  env: TRIM_ALPHA (default 5%), TRIM_FUZZ (default 5%)"
 }
 
@@ -35,6 +37,7 @@ for arg in "$@"; do
   case $arg in
     -h|--help) usage; exit 0 ;;
     -t|--tight) shape=tight ;;
+    -s|--square) shape=square ;;
     -*) print -u2 "$name: unknown option $arg"; usage; exit 1 ;;
     *) files+=("$arg") ;;
   esac
@@ -84,9 +87,13 @@ for src in "${files[@]}"; do
   fi
 
   pad=()
-  if [[ $shape == keep-aspect ]]; then
-    # Smallest canvas with the original W:H ratio that fits the crop.
-    ratio=$(magick identify -format '%[fx:w/h]' "${src}[0]")
+  if [[ $shape != tight ]]; then
+    # Smallest canvas with the target W:H ratio that fits the crop.
+    if [[ $shape == square ]]; then
+      ratio=1
+    else
+      ratio=$(magick identify -format '%[fx:w/h]' "${src}[0]")
+    fi
     canvas=$(magick "${src}[0]" "${crop[@]}" -format "%[fx:w/h>=$ratio ? w : ceil(h*$ratio)]x%[fx:w/h>=$ratio ? ceil(w/$ratio) : h]" info:)
     pad=(-background "$background" -gravity center -extent "$canvas")
   fi
