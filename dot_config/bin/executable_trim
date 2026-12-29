@@ -1,0 +1,62 @@
+#!/usr/bin/env zsh
+# trim — crop empty space from the edges of images.
+#
+#   trim <image>...   writes <name>.trimmed.<ext> next to each input
+#
+# Images with transparency are cropped to the pixels more opaque than
+# TRIM_ALPHA (default 5%), so near-invisible haze at the edges, common in
+# AI-generated images, doesn't stop the crop. Images without transparency are
+# cropped with ImageMagick's -trim against the corner color, within TRIM_FUZZ
+# (default 5%). Files without an extension get one from their real format.
+set -euo pipefail
+
+name=${0:t}
+alpha_cutoff=${TRIM_ALPHA:-5%}
+fuzz=${TRIM_FUZZ:-5%}
+
+if (( $# == 0 )) || [[ $1 == -h || $1 == --help ]]; then
+  print -u2 "usage: $name <image>..."
+  print -u2 "  writes <name>.trimmed.<ext> next to each image"
+  print -u2 "  env: TRIM_ALPHA (default 5%), TRIM_FUZZ (default 5%)"
+  exit $(( $# == 0 ? 1 : 0 ))
+fi
+
+if ! command -v magick >/dev/null; then
+  print -u2 "$name: needs ImageMagick (brew install imagemagick)"
+  exit 1
+fi
+
+status_code=0
+for src in "$@"; do
+  if [[ ! -f $src ]]; then
+    print -u2 "$name: $src: no such file"
+    status_code=1
+    continue
+  fi
+
+  if [[ ${src:t} == *.* ]]; then
+    base=${src:r}
+    ext=${src:e}
+  else
+    base=$src
+    ext=${(L)$(magick identify -format '%m' "${src}[0]")}
+  fi
+  out="$base.trimmed.$ext"
+
+  before=$(magick identify -format '%wx%h' "${src}[0]")
+  if [[ $(magick identify -format '%A' "${src}[0]") == (True|Blend) ]]; then
+    # Bounding box of pixels above the alpha cutoff, as WxH+X+Y.
+    box=$(magick "${src}[0]" -alpha extract -threshold "$alpha_cutoff" -format '%@' info:)
+    if [[ $box == 0x0* ]]; then
+      print -u2 "$name: $src: every pixel is transparent, skipped"
+      status_code=1
+      continue
+    fi
+    magick "${src}[0]" -crop "$box" +repage "$out"
+  else
+    magick "${src}[0]" -fuzz "$fuzz" -trim +repage "$out"
+  fi
+  after=$(magick identify -format '%wx%h' "$out")
+  print "$src ($before) → $out ($after)"
+done
+exit $status_code
