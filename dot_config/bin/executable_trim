@@ -1,24 +1,47 @@
 #!/usr/bin/env zsh
 # trim — crop empty space from the edges of images.
 #
-#   trim <image>...   writes <name>.trimmed.<ext> next to each input
+#   trim [--square] <image>...   writes <name>.trimmed.<ext> next to each input
 #
 # Images with transparency are cropped to the pixels more opaque than
 # TRIM_ALPHA (default 5%), so near-invisible haze at the edges, common in
 # AI-generated images, doesn't stop the crop. Images without transparency are
 # cropped with ImageMagick's -trim against the corner color, within TRIM_FUZZ
 # (default 5%). Files without an extension get one from their real format.
+#
+# --square pads the cropped image back out to a square with the content
+# centered, on a transparent background (or the corner color without alpha).
+# Use it for Slack emoji and avatars: they show any image inside a square, so a
+# wide crop otherwise ends up small with empty bands.
+#
+# Metadata (EXIF etc.) is stripped from the output.
 set -euo pipefail
 
 name=${0:t}
 alpha_cutoff=${TRIM_ALPHA:-5%}
 fuzz=${TRIM_FUZZ:-5%}
+shape=tight
 
-if (( $# == 0 )) || [[ $1 == -h || $1 == --help ]]; then
-  print -u2 "usage: $name <image>..."
+usage() {
+  print -u2 "usage: $name [--square] <image>..."
   print -u2 "  writes <name>.trimmed.<ext> next to each image"
+  print -u2 "  --square  center the cropped content on a square canvas"
   print -u2 "  env: TRIM_ALPHA (default 5%), TRIM_FUZZ (default 5%)"
-  exit $(( $# == 0 ? 1 : 0 ))
+}
+
+files=()
+for arg in "$@"; do
+  case $arg in
+    -h|--help) usage; exit 0 ;;
+    -s|--square) shape=square ;;
+    -*) print -u2 "$name: unknown option $arg"; usage; exit 1 ;;
+    *) files+=("$arg") ;;
+  esac
+done
+
+if (( ${#files} == 0 )); then
+  usage
+  exit 1
 fi
 
 if ! command -v magick >/dev/null; then
@@ -27,7 +50,7 @@ if ! command -v magick >/dev/null; then
 fi
 
 status_code=0
-for src in "$@"; do
+for src in "${files[@]}"; do
   if [[ ! -f $src ]]; then
     print -u2 "$name: $src: no such file"
     status_code=1
@@ -52,10 +75,20 @@ for src in "$@"; do
       status_code=1
       continue
     fi
-    magick "${src}[0]" -crop "$box" +repage "$out"
+    crop=(-crop "$box" +repage)
+    background=none
   else
-    magick "${src}[0]" -fuzz "$fuzz" -trim +repage "$out"
+    crop=(-fuzz "$fuzz" -trim +repage)
+    background=$(magick "${src}[0]" -format '%[pixel:p{0,0}]' info:)
   fi
+
+  pad=()
+  if [[ $shape == square ]]; then
+    size=$(magick "${src}[0]" "${crop[@]}" -format '%[fx:max(w,h)]' info:)
+    pad=(-background "$background" -gravity center -extent "${size}x${size}")
+  fi
+
+  magick "${src}[0]" "${crop[@]}" "${pad[@]}" -strip "$out"
   after=$(magick identify -format '%wx%h' "$out")
   print "$src ($before) → $out ($after)"
 done

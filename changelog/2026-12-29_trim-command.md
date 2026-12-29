@@ -16,3 +16,9 @@
 - `~/Downloads/otter-thumbs-up` (WebP, 1024×1024) → `otter-thumbs-up.trimmed.webp`, 872×607, checked visually.
 - A Gemini PNG, 2048×2048 → 1708×1751, matching the crop done by hand earlier.
 - A JPEG with no alpha (red box on white) → cropped to the box; a missing file prints an error and exits 1.
+
+## Follow-up: `--square` for Slack emoji
+- Tal uploaded `otter-thumbs-up.trimmed.webp` (872×607) as a Slack emoji and it looked untrimmed and off-center. The file was cropped correctly; Slack shows every emoji inside a square, so a wide image gets empty bands and renders small.
+- Added `--square` (`-s`): crops as before, then pads to max(w,h) square with the content centered, on a transparent background (corner color for images without alpha). Default output stays a tight crop.
+- Output now drops metadata (`-strip`). The otter carried a 6 KB EXIF chunk from the image generator.
+- Tested: `trim --square otter-thumbs-up` → 872×872, content box 872×607 at y=132 (132px above, 133px below). JPEG box test → 81×71 tight, 81×81 with `-s`.
